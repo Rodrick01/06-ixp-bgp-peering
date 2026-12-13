@@ -1,11 +1,11 @@
 apiVersion: 1
 
 providers:
-  - name: 'IXP Dashboards'
+  - name: ixp-lab
     orgId: 1
     folder: ''
     type: file
     disableDeletion: true
-    editable: true
+    editable: false
     options:
       path: /var/lib/grafana/dashboards

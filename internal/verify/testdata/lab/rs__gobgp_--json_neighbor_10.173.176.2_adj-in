@@ -1,0 +1,1 @@
+{"10.1.4.0/24":[{"Family":0,"nlri":{"prefix":"10.1.4.0/24"},"age":1797191106,"best":false,"attrs":[{"type":1,"value":0},{"type":2,"as_paths":[{"segment_type":2,"num":1,"asns":[65001]}]},{"type":3,"nexthop":"10.173.176.2"}],"stale":false,"peer-asn":65001,"peer-id":"10.1.0.2","peer-address":"10.173.176.2","RemoteID":0,"LocalID":1}]}

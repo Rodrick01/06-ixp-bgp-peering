@@ -1,0 +1,1 @@
+{"10.3.3.0/24":[{"Family":0,"nlri":{"prefix":"10.3.3.0/24"},"age":1797191106,"best":false,"attrs":[{"type":1,"value":0},{"type":2,"as_paths":[{"segment_type":2,"num":1,"asns":[65003]}]},{"type":3,"nexthop":"10.173.176.3"},{"type":4,"metric":0}],"stale":false,"peer-asn":65003,"peer-id":"10.3.0.3","peer-address":"10.173.176.3","RemoteID":0,"LocalID":1}]}

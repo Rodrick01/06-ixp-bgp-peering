@@ -1,6 +1,7 @@
 package lab
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -11,6 +12,43 @@ import (
 func TestIXPIsValid(t *testing.T) {
 	if err := IXP().Validate(); err != nil {
 		t.Fatalf("the lab is not valid:\n%v", err)
+	}
+}
+
+// The README has a table of the nodes with their versions, AS numbers and
+// addresses. It is written by hand, so this test fails when the model has a
+// value that the README does not mention.
+func TestREADMEMentionsTheValuesOfTheModel(t *testing.T) {
+	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ixp := IXP()
+	mentioned := func(what, value string) {
+		t.Helper()
+		if !strings.Contains(string(readme), value) {
+			t.Errorf("the README does not mention %s %s", what, value)
+		}
+	}
+
+	for _, image := range []string{ixp.Images.FRR, ixp.Images.GoBGP, ixp.Images.Switch, ixp.Images.Prometheus, ixp.Images.Grafana} {
+		_, tag, _ := strings.Cut(image[strings.LastIndex(image, "/")+1:], ":")
+		mentioned("the version of "+image, strings.TrimPrefix(tag, "v"))
+	}
+	for _, r := range ixp.Routers {
+		mentioned("the router", "`"+r.Name+"`")
+		mentioned("the AS number of "+r.Name, fmt.Sprint(r.ASN))
+		mentioned("the router ID of "+r.Name, r.RouterID)
+		if r.Prefix != "" {
+			mentioned("the prefix of "+r.Name, r.Prefix)
+			mentioned("the loopback of "+r.Name, r.Loopback)
+		}
+	}
+	for _, seg := range ixp.Segments {
+		mentioned("the subnet of "+seg.Name, seg.Subnet)
+		for _, m := range seg.Members {
+			mentioned("the address of "+m.Router+" on "+seg.Name, m.Address)
+		}
 	}
 }
 

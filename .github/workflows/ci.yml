@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'work/**']
   pull_request:
 
 permissions:
@@ -23,19 +23,49 @@ jobs:
       - run: go build ./...
       - run: go test ./...
 
-  render:
-    name: render the topology
+  lab:
+    name: deploy the lab and verify it
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The checksum is the one published with the release for the amd64 .deb.
+      CONTAINERLAB_VERSION: 0.83.0
+      CONTAINERLAB_DEB_SHA256: 679bce04e29f9f96784b6415d04675bb57ab52ffac3a63277f6157ee3635b998
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: go run ./cmd/orchestrator
-      - name: Check the rendered file
+
+      - name: Install Containerlab
+        working-directory: ${{ runner.temp }}
         run: |
-          nodes="$(yq '.topology.nodes | length' ixp-lab.clab.yml)"
-          links="$(yq '.topology.links | length' ixp-lab.clab.yml)"
-          echo "nodes=$nodes links=$links"
-          test "$nodes" = 9
-          test "$links" = 6
+          deb="containerlab_${CONTAINERLAB_VERSION}_linux_amd64.deb"
+          curl --fail --silent --show-error --location --remote-name \
+            "https://github.com/srl-labs/containerlab/releases/download/v${CONTAINERLAB_VERSION}/${deb}"
+          echo "${CONTAINERLAB_DEB_SHA256}  ${deb}" | sha256sum --check -
+          sudo dpkg --install "${deb}"
+          containerlab version
+
+      - name: Build the GoBGP image
+        run: make image
+
+      - name: Let the daemons parse the generated configurations
+        run: make check-configs
+
+      - name: Deploy the lab
+        run: make deploy
+
+      - name: Verify the lab
+        run: make verify
+
+      - name: Fail over to the second router of the AS and back
+        run: make failover
+
+      - name: Show the state of the lab
+        if: always()
+        run: make state
+
+      - name: Destroy the lab
+        if: always()
+        run: make destroy

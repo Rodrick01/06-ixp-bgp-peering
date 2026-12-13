@@ -8,5 +8,4 @@ scrape_configs:
     static_configs:
       - targets: ['g2:2112', 'rs:2112']
         labels:
-          # Para identificar a qué router le estamos sacando métricas en Grafana
           cluster: 'ixp-lab'

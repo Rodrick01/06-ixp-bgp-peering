@@ -3,12 +3,12 @@
   router-id = "10.173.176.254"
   port = 179
 
-# Tiempos BGP (Más cortos para el lab)
+# Short timers, so a lost session shows up quickly in the lab.
 [global.timers.config]
   hold-time = 9
   keepalive-interval = 3
 
-# Peer G2
+# g2
 [[neighbors]]
   [neighbors.config]
     neighbor-address = "10.173.176.2"
@@ -16,7 +16,7 @@
   [neighbors.route-server.config]
     route-server-client = true
 
-# Peer R1
+# r1
 [[neighbors]]
   [neighbors.config]
     neighbor-address = "10.173.176.1"
@@ -24,7 +24,7 @@
   [neighbors.route-server.config]
     route-server-client = true
 
-# Peer R3
+# r3
 [[neighbors]]
   [neighbors.config]
     neighbor-address = "10.173.176.3"

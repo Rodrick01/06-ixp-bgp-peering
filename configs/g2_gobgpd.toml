@@ -3,7 +3,6 @@
   router-id = "10.1.0.102"
   port = 179
 
-# Exponer métricas de Prometheus en puerto 2112
 [global.use-multiple-paths.config]
   enabled = true
 
@@ -11,12 +10,12 @@
   default-import-policy = "accept-route"
   default-export-policy = "accept-route"
 
-# Tiempos BGP
+# Short timers, so a lost session shows up quickly in the lab.
 [global.timers.config]
   hold-time = 9
   keepalive-interval = 3
 
-# Conexión al Route Server en el IXP
+# The route server of the exchange
 [[neighbors]]
   [neighbors.config]
     neighbor-address = "10.173.176.254"
@@ -24,7 +23,7 @@
   [neighbors.transport.config]
     local-address = "10.173.176.2"
 
-# Conexión iBGP con R1
+# iBGP with r1
 [[neighbors]]
   [neighbors.config]
     neighbor-address = "10.1.12.1"

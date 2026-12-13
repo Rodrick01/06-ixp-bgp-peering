@@ -1,8 +1,7 @@
+// Package models holds the data that the topology template is rendered from.
 package models
 
-// Node representa un equipo de red en la simulación (Router, Switch o Host).
-// Usar punteros para esta estructura en la lógica previene copias de memoria en
-// topologías masivas.
+// Node is one Containerlab node: a router, a host or a bridge.
 type Node struct {
 	Name     string
 	Kind     string
@@ -13,13 +12,12 @@ type Node struct {
 	Exec     []string
 }
 
-// Link representa una conexión L2 (veth pair) entre dos endpoints dentro del orquestador.
+// Link connects two node interfaces, written as "node:interface".
 type Link struct {
 	Endpoints []string
 }
 
-// Topology representa la estructura de datos que Containerlab necesita para renderizar el cluster.
-// Encapsula metadata global y slices pre-calculados de nodos y enlaces.
+// Topology is a whole lab.
 type Topology struct {
 	Name       string
 	MgmtSubnet string

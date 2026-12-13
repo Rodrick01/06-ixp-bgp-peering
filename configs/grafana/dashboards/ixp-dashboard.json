@@ -95,12 +95,12 @@
           },
           "editorMode": "code",
           "expr": "gobgp_bgp_neighbor_session_up_count",
-          "legendFormat": "Sesiones BGP Activas ({{instance}})",
+          "legendFormat": "{{instance}} sessions up",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Peers UP en Route Server / G2",
+      "title": "BGP sessions up",
       "type": "timeseries"
     },
     {
@@ -185,12 +185,12 @@
           },
           "editorMode": "code",
           "expr": "gobgp_bgp_neighbor_accepted_route_count",
-          "legendFormat": "{{instance}} Rutas Aprendidas",
+          "legendFormat": "{{instance}} accepted routes",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Tabla de Enrutamiento (Rutas Aprendidas BGP)",
+      "title": "Accepted routes",
       "type": "timeseries"
     }
   ],
@@ -207,7 +207,7 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "IXP SRE Control Panel",
+  "title": "IXP lab",
   "uid": "ixp-sre-01",
   "version": 1,
   "weekStart": ""

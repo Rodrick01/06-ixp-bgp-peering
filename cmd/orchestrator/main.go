@@ -1,3 +1,4 @@
+// Command orchestrator renders the IXP lab topology into a Containerlab file.
 package main
 
 import (
@@ -10,26 +11,36 @@ import (
 	"github.com/Rodrick01/06-ixp-bgp-peering/internal/topology"
 )
 
-func main() {
-	// 1. Configurar Logger Estructurado
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-		Level: slog.LevelInfo,
-	}))
-	slog.SetDefault(logger)
+const (
+	templatePath = "topology.tmpl"
+	outputPath   = "ixp-lab.clab.yml"
+)
 
-	// 2. Propagación de Contexto (Context Propagation) con Timeout
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	// 3. Definición de la Topología Modernizada (pasando pesados structs por puntero)
-	topo := &models.Topology{
+	generator := topology.NewGenerator(logger, templatePath, outputPath)
+	if err := generator.Render(ctx, labTopology()); err != nil {
+		logger.Error("rendering the topology failed", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+
+	logger.Info("topology rendered", slog.String("next", "sudo clab deploy -t "+outputPath))
+}
+
+// labTopology describes the lab: three Juniper routers, a GoBGP router and a GoBGP route
+// server around one exchange LAN, plus Prometheus and Grafana.
+func labTopology() *models.Topology {
+	return &models.Topology{
 		Name:       "ixp-lab",
 		MgmtSubnet: "10.254.0.0/24",
 		Nodes: []models.Node{
 			{Name: "r1", Kind: "vr-vmx", Image: "vrnetlab/vr-vmx:latest", MgmtIPv4: "10.254.0.11"},
 			{Name: "r3", Kind: "vr-vmx", Image: "vrnetlab/vr-vmx:latest", MgmtIPv4: "10.254.0.13"},
 			{Name: "r4", Kind: "vr-vmx", Image: "vrnetlab/vr-vmx:latest", MgmtIPv4: "10.254.0.14"},
-			// Nodos GoBGP usando contenedores minimalistas (Zero-copy network configs)
 			{
 				Name:     "g2",
 				Kind:     "linux",
@@ -53,7 +64,6 @@ func main() {
 					"gobgpd -f /etc/gobgp/gobgpd.toml --pprof-disable --api-hosts=':50051' -p 2112 -d",
 				},
 			},
-			// Observability Stack
 			{Name: "util", Kind: "linux", Image: "alpine:3.18", MgmtIPv4: "10.254.0.250"},
 			{
 				Name:     "prometheus",
@@ -74,8 +84,8 @@ func main() {
 					"./configs/grafana/dashboards:/var/lib/grafana/dashboards",
 				},
 			},
-			// Switch bridge L2
-			{Name: "ix-switch", Kind: "bridge", Image: "", MgmtIPv4: ""},
+			// The exchange LAN is a Linux bridge on the host.
+			{Name: "ix-switch", Kind: "bridge"},
 		},
 		Links: []models.Link{
 			{Endpoints: []string{"r1:eth1", "r4:eth1"}},
@@ -86,15 +96,4 @@ func main() {
 			{Endpoints: []string{"r1:eth3", "ix-switch:eth4"}},
 		},
 	}
-
-	// 4. Inicializar y ejecutar Generador
-	gen := topology.NewGenerator(logger, "topology.tmpl", "ixp-lab.clab.yml")
-
-	if err := gen.Render(ctx, topo); err != nil {
-		// Manejo de Error Explícito (Fail-Safe), terminación controlada
-		logger.Error("Fallo crítico durante el renderizado de la topología", slog.String("error", err.Error()))
-		os.Exit(1)
-	}
-
-	logger.Info("Despliegue preparado para orquestación via Containerlab. Ejecute: `clab deploy -t ixp-lab.clab.yml`")
 }

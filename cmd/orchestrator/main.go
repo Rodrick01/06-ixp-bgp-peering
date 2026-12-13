@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	// 1. Configurar Logger Estructurado (SRE standard para ISP Tier 1)
+	// 1. Configurar Logger Estructurado
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
 		Level: slog.LevelInfo,
 	}))

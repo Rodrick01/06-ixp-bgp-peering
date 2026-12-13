@@ -60,3 +60,7 @@ Containerlab expects the `ix-switch` bridge to exist on the host before the depl
 - Start the BGP daemons for real and check sessions and routes.
 - Keep addresses in a single source.
 - Make CI deploy the lab and fail when a session does not establish.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

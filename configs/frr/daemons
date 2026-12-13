@@ -1,0 +1,10 @@
+# Daemons of the FRR nodes. The same file is mounted in every one of them.
+# watchfrr, mgmtd, zebra and staticd always run. bgpd is the only one added.
+bgpd=yes
+
+# Keep the VTY port of each daemon on the loopback address. vtysh reaches the
+# daemons over Unix sockets and does not use these ports.
+mgmtd_options="-A 127.0.0.1"
+zebra_options="-A 127.0.0.1"
+bgpd_options="-A 127.0.0.1"
+staticd_options="-A 127.0.0.1"

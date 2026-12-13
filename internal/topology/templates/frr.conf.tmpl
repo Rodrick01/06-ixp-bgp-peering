@@ -1,0 +1,70 @@
+! {{ .Header }}
+frr defaults traditional
+hostname {{ .Router.Name }}
+!
+{{- if .Router.Loopback }}
+interface lo
+ ip address {{ .Router.Loopback }}/32
+!
+{{- end }}
+{{- range .Interfaces }}
+interface {{ .Name }}
+ description {{ .Description }}
+ ip address {{ .CIDR }}
+!
+{{- end }}
+{{- if .Router.Prefix }}
+! Keeps {{ .Router.Prefix }} in the routing table, so that BGP originates it.
+ip route {{ .Router.Prefix }} blackhole
+!
+{{- end }}
+{{- if .External }}
+{{- range $i, $prefix := .OwnPrefixes }}
+ip prefix-list OWN-PREFIXES seq {{ seq $i }} permit {{ $prefix }}
+{{- end }}
+!
+route-map TO-EBGP permit 10
+ match ip address prefix-list OWN-PREFIXES
+!
+route-map FROM-EBGP permit 10
+!
+{{- end }}
+router bgp {{ .Router.ASN }}
+ bgp router-id {{ .Router.RouterID }}
+ timers bgp {{ .Timers.Keepalive }} {{ .Timers.Hold }}
+{{- range .Neighbors }}
+ neighbor {{ .Address }} remote-as {{ .ASN }}
+ neighbor {{ .Address }} description {{ .Name }}
+ neighbor {{ .Address }} timers connect {{ $.Timers.ConnectRetry }}
+{{- if .RouteServer }}
+ ! A route server does not put its own AS in the path.
+ no neighbor {{ .Address }} enforce-first-as
+{{- end }}
+{{- end }}
+ !
+ address-family ipv4 unicast
+{{- if .Router.Prefix }}
+  network {{ .Router.Prefix }}
+{{- end }}
+{{- range .Neighbors }}
+{{- if not .Internal }}
+  neighbor {{ .Address }} route-map FROM-EBGP in
+  neighbor {{ .Address }} route-map TO-EBGP out
+{{- end }}
+{{- end }}
+{{- if .NextHopSelf }}
+  ! The AS has no IGP, so iBGP neighbors get this router as the next hop of
+  ! every route it sends them.
+{{- end }}
+{{- range .Neighbors }}
+{{- if .Internal }}
+{{- if .ReflectorClient }}
+  neighbor {{ .Address }} route-reflector-client
+{{- end }}
+{{- if $.NextHopSelf }}
+  neighbor {{ .Address }} next-hop-self force
+{{- end }}
+{{- end }}
+{{- end }}
+ exit-address-family
+!

@@ -1,0 +1,50 @@
+# {{ .Header }}
+name: {{ .Name }}
+# Containers are named after the nodes, without the "clab-<lab>-" prefix.
+prefix: ""
+
+topology:
+  nodes:
+{{- range .Nodes }}
+    {{ .Name }}:
+      kind: linux
+      image: {{ .Image }}
+{{- if .Cmd }}
+      cmd: {{ .Cmd }}
+{{- end }}
+{{- if .Ports }}
+      ports:
+{{- range .Ports }}
+        - "{{ . }}"
+{{- end }}
+{{- end }}
+{{- if .Env }}
+      env:
+{{- range .Env }}
+        {{ .Key }}: "{{ .Value }}"
+{{- end }}
+{{- end }}
+{{- if .Sysctls }}
+      sysctls:
+{{- range .Sysctls }}
+        {{ .Key }}: {{ .Value }}
+{{- end }}
+{{- end }}
+{{- if .Binds }}
+      binds:
+{{- range .Binds }}
+        - {{ . }}
+{{- end }}
+{{- end }}
+{{- if .Exec }}
+      exec:
+{{- range .Exec }}
+        - {{ . }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+  links:
+{{- range .Links }}
+    - endpoints: ["{{ .A }}", "{{ .B }}"]
+{{- end }}

@@ -1,0 +1,57 @@
+# {{ .Header }}
+
+[global.config]
+  as = {{ .Router.ASN }}
+  router-id = "{{ .Router.RouterID }}"
+{{- if .Router.RouteServer }}
+
+# Two clients of the same AS can announce the same prefix. Compare the router
+# IDs of external paths, so that the best path does not depend on which one
+# arrived first.
+[global.route-selection-options.config]
+  external-compare-router-id = true
+{{- end }}
+{{- range .Neighbors }}
+
+# {{ .Name }}
+[[neighbors]]
+  [neighbors.config]
+    neighbor-address = "{{ .Address }}"
+    peer-as = {{ .ASN }}
+    description = "{{ .Name }}"
+  [neighbors.timers.config]
+    connect-retry = {{ $.Timers.ConnectRetry }}
+    hold-time = {{ $.Timers.Hold }}
+    keepalive-interval = {{ $.Timers.Keepalive }}
+  [neighbors.transport.config]
+{{- if .RouteServerClient }}
+    passive-mode = true
+  [neighbors.route-server.config]
+    route-server-client = true
+{{- else }}
+    local-address = "{{ .LocalAddress }}"
+{{- if not .Internal }}
+  [neighbors.apply-policy.config]
+    export-policy-list = ["announce-own-prefixes"]
+    default-export-policy = "reject-route"
+{{- end }}
+{{- end }}
+{{- end }}
+{{- if .OwnPrefixes }}
+
+# What this AS announces to its eBGP neighbors.
+[[defined-sets.prefix-sets]]
+  prefix-set-name = "own-prefixes"
+{{- range .OwnPrefixes }}
+  [[defined-sets.prefix-sets.prefix-list]]
+    ip-prefix = "{{ . }}"
+{{- end }}
+
+[[policy-definitions]]
+  name = "announce-own-prefixes"
+  [[policy-definitions.statements]]
+    [policy-definitions.statements.conditions.match-prefix-set]
+      prefix-set = "own-prefixes"
+    [policy-definitions.statements.actions]
+      route-disposition = "accept-route"
+{{- end }}

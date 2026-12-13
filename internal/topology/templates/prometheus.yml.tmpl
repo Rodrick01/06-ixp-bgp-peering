@@ -1,0 +1,12 @@
+# {{ .Header }}
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: gobgp
+    static_configs:
+{{- range .Targets }}
+      - targets: ["{{ .Address }}"]
+        labels:
+          node: {{ .Node }}
+{{- end }}

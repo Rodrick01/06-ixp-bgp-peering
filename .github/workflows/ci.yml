@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: build, vet and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go build ./...
+      - run: go test ./...
+
+  render:
+    name: render the topology
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go run ./cmd/orchestrator
+      - name: Check the rendered file
+        run: |
+          nodes="$(yq '.topology.nodes | length' ixp-lab.clab.yml)"
+          links="$(yq '.topology.links | length' ixp-lab.clab.yml)"
+          echo "nodes=$nodes links=$links"
+          test "$nodes" = 9
+          test "$links" = 6

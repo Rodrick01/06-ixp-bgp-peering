@@ -1,5 +1,7 @@
 # 06-ixp-bgp-peering
 
+[![ci](https://github.com/Rodrick01/06-ixp-bgp-peering/actions/workflows/ci.yml/badge.svg)](https://github.com/Rodrick01/06-ixp-bgp-peering/actions/workflows/ci.yml)
+
 An Internet Exchange Point topology for Containerlab, generated from Go.
 
 **Work in progress.** The topology renders, but it does not come up as a working IXP yet.
@@ -26,12 +28,10 @@ and Grafana.
 
 ## Status
 
-Checked on 2026-12-13 with Go 1.26.
-
 What works:
 
-- `go build ./...` and `go vet ./...` pass.
-- `go run ./cmd/orchestrator` writes `ixp-lab.clab.yml` with 9 nodes and 6 links.
+- CI runs `gofmt`, `go vet` and `go build` on every push.
+- CI also renders the topology and checks that it has 9 nodes and 6 links.
 
 Known gaps:
 
@@ -40,7 +40,8 @@ Known gaps:
 - The three vMX routers have no configuration in this repo. Their image
   (`vrnetlab/vr-vmx`) has to be built locally from a Juniper image you are licensed to use.
 - Addresses live in two places: the Go code and the TOML files.
-- There are no tests and no CI. The lab has not been deployed end to end from this repo.
+- There are no tests, and CI does not deploy the lab. It has not been deployed end to end
+  from this repo.
 
 ## Run
 
@@ -58,4 +59,4 @@ Containerlab expects the `ix-switch` bridge to exist on the host before the depl
 - Replace the vMX routers with nodes that carry their own configuration.
 - Start the BGP daemons for real and check sessions and routes.
 - Keep addresses in a single source.
-- Add a CI job that deploys the lab and fails when a session does not establish.
+- Make CI deploy the lab and fail when a session does not establish.

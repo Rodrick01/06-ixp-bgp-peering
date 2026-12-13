@@ -7,7 +7,7 @@ import (
 	"os"
 	"text/template"
 
-	"github.com/user/ixp-lab/internal/models"
+	"github.com/Rodrick01/06-ixp-bgp-peering/internal/models"
 )
 
 // Generator encapsula la lógica para crear la topología final de red.

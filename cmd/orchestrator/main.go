@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/user/ixp-lab/internal/models"
-	"github.com/user/ixp-lab/internal/topology"
+	"github.com/Rodrick01/06-ixp-bgp-peering/internal/models"
+	"github.com/Rodrick01/06-ixp-bgp-peering/internal/topology"
 )
 
 func main() {
